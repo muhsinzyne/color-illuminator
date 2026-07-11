@@ -277,6 +277,7 @@ export default {
       this.currentColor = hex
       this.hexInput = hex.replace('#', '')
       document.title = `🎨 ${hex} — Illumination`
+      try { localStorage.setItem('illumination-color', hex) } catch (e) { /* old browsers */ }
     },
     selectColorAndClose(hex) {
       this.selectColor(hex)
@@ -379,9 +380,15 @@ export default {
       this.showHint = false
     }, 4000)
 
-    // Start with black
-    this.currentColor = '#000000'
-    document.title = '🎨 Illumination Color Generator'
+    // Restore last used color or default to black
+    let savedColor = null
+    try { savedColor = localStorage.getItem('illumination-color') } catch (e) { /* old browsers */ }
+    if (savedColor && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) {
+      this.selectColor(savedColor)
+    } else {
+      this.currentColor = '#000000'
+      document.title = '🎨 Illumination Color Generator'
+    }
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.handleKeydown)
